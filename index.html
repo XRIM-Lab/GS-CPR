@@ -1,366 +1,159 @@
-
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="GS-CPR">
-  <meta name="author" content="Changkun Liu and Shuai Chen and Yash Bhalgat and Siyan Hu and Ming Cheng and Zirui Wang and Victor Adrian Prisacariu and Tristan Braud">
-  <meta name="generator" content="Jekyll v4.1.1">
-  <meta charset="UTF-8">
-    <title>GS-CPR</title>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <!-- <meta name="google-site-verification" content="JBKlcsa_OIsJMSW_b9Tv4dXqKDXLYXfAEntWJ8nXCc4" /> -->
-
-  <title>GS-CPR: Efficient Camera Pose Refinement via 3D Gaussian Splatting (ICLR 2025)</title>
-  
-  <!-- Bootstrap core CSS -->
-  <link
-    rel="stylesheet"
-    href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" 
-    integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" 
-    crossorigin="anonymous">
-
-  <!-- Custom styles for this template -->
-  <link href="style.css" rel="stylesheet">
-
-  <style>
-body, html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-    }
-  img { 
-    width: 100%; 
-  }
-  .paper-title {
-    margin-top: 2em;
-    margin-bottom: 2em;
-  }
-  .authors-list .name {
-    font-size: 0.9em;
-    font-weight: bold;
-  }
-  .authors-list .affiliation {
-    font-size: 0.8em;
-  }
-  .image-button-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      padding: 1px;
-      box-sizing: border-box;
-    }
-    .side {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    }
-    #left {
-    width: calc(40% * 3034 / (3034));
-    }
-    #right {
-    width: calc(40% * 3946 / (3034));
-    }
-    .image-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 200px; /* 设置一个固定的高度，或者根据需要调整 */
-    }
-    .image-container img {
-    max-height: 100%;
-    max-width: 100%;
-    display: block;
-    }
-    #right .image-container img {
-  height: 85%;
-  width: auto;}
-
-  .button-container {
-      display: flex;
-      justify-content: center;
-      width: 100%;
-      margin-top: 1px;
-    }
-    .button-container button {
-      width: auto;
-      padding: 5px 10px;
-      margin: 0 5px;
-    }
-    @media (max-width: 767px) {
-      .side {
-        width: 100%;
-      }
-      #left {
-    width: calc(40% * 3034 / (3034));
-    }
-    #right {
-    width: calc(60% * 3946 / (3034));
-    }
-      .image-container {
-        height: 80px;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GS-CPR refines camera poses at test time from a single RGB query and a coarse pose using 3D Gaussian Splatting.">
+  <title>GS-CPR | ICLR 2025</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
 </head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="hero" id="top">
+    <nav class="shell nav" aria-label="Project navigation">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span> GS-CPR</a>
+      <div class="nav-links">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </div>
+    </nav>
 
-<body style="width: 100%; max-width: 1024px; margin-right: auto; margin-left: auto;">
-  <main role="main" class="container">
-    <div class="paper-title">
-    <!-- title -->
-    <div class="row">
-      <div class="col">
-        <p class="long-name text-center">
-          <h4 class="name text-center"> GS-CPR: Efficient Camera Pose Refinement via 3D Gaussian Splatting </h4>
-        </p>
-        <p class="name text-center" style="color:grey; font-size: 24px;">
-          ICLR 2025
-        </p>
+    <div class="shell hero-content">
+      <p class="badge"><span aria-hidden="true"></span> ICLR 2025</p>
+      <h1><span>GS-CPR</span><br>Efficient Camera Pose Refinement via 3D Gaussian Splatting</h1>
+      <p class="hero-summary">Refine a coarse camera pose at test time from a single RGB image and a 3D Gaussian scene.</p>
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://lck666666.github.io/">Changkun Liu<sup>1</sup></a></li>
+        <li><a href="https://scholar.google.com/citations?user=c0xTh_YAAAAJ&amp;hl=en">Shuai Chen<sup>2</sup></a></li>
+        <li><a href="https://scholar.google.com/citations?user=q0VSEHYAAAAJ&amp;hl=en">Yash Bhalgat<sup>2</sup></a></li>
+        <li><a href="https://scholar.google.com/citations?user=S56rLU4AAAAJ&amp;hl=en">Siyan Hu<sup>1</sup></a></li>
+        <li><a href="https://mingcheng991129.github.io/">Ming Cheng<sup>3</sup></a></li>
+        <li><a href="https://scholar.google.com/citations?user=zCBKqa8AAAAJ&amp;hl=en">Zirui Wang<sup>2</sup></a></li>
+        <li><a href="https://www.robots.ox.ac.uk/~victor/">Victor A. Prisacariu<sup>2</sup></a></li>
+        <li><a href="https://braudt.people.ust.hk/">Tristan Braud<sup>1</sup></a></li>
+      </ul>
+      <ul class="affiliations" aria-label="Affiliations">
+        <li><sup>1</sup> HKUST</li>
+        <li><sup>2</sup> University of Oxford</li>
+        <li><sup>3</sup> Dartmouth College</li>
+      </ul>
+      <div class="actions">
+        <a class="button primary" href="GS_CPR_ICLR2025.pdf">Paper <span aria-hidden="true">↗</span><small>PDF</small></a>
+        <a class="button secondary" href="https://github.com/XRIM-Lab/GS-CPR">Code <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="https://youtu.be/9xhcpLLu7Kg">Video <span aria-hidden="true">↗</span></a>
       </div>
     </div>
+  </header>
+
+  <main class="shell" id="content">
+    <section class="section" id="method" aria-labelledby="method-title">
+      <p class="eyebrow">01 <span>Method</span></p>
+      <h2 id="method-title">From a coarse pose to a refined one</h2>
+      <figure class="panel method-figure">
+        <img src="static/Method.jpg" width="983" height="388" alt="GS-CPR pipeline. The initial pose guides Gaussian rendering. Matching the rendered view with the query yields correspondences for pose refinement.">
+        <figcaption>Given a pretrained pose estimator and a 3D Gaussian Splatting model of the scene, GS-CPR refines the estimated camera pose in six degrees of freedom.</figcaption>
+      </figure>
+
+      <div class="abstract">
+        <h3>Abstract</h3>
+        <p>GS-CPR uses 3D Gaussian Splatting (3DGS) to improve the localization accuracy of absolute pose regression and scene coordinate regression methods at test time. The 3DGS model renders synthetic RGB images and depth maps from a coarse pose. MASt3R matches the rendered image to the query, and rendered depth lifts the matches into 2D–3D correspondences without training a separate feature extractor or descriptor. An exposure-adaptive module improves robustness in challenging outdoor scenes.</p>
+        <p>Given a single RGB query and a coarse pose, GS-CPR refines the pose in one shot. It outperforms leading NeRF-based optimization methods in both accuracy and runtime across indoor and outdoor visual localization benchmarks and achieves state-of-the-art accuracy on two indoor datasets.</p>
+        <p class="note">Earlier versions used the name GSLoc. The <a href="GS_CPR_ICLR2025.pdf">ICLR camera-ready paper</a> uses GS-CPR.</p>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <p class="eyebrow">02 <span>Results</span></p>
+      <h2 id="results-title">Pose refinement in practice</h2>
+      <p class="section-intro">Each diagonal split shows the rendering from the estimated pose at bottom left and the ground-truth image at top right. Green insets highlight differences.</p>
+
+      <div class="gallery-grid">
+        <article class="panel gallery" aria-labelledby="indoor-title">
+          <div class="panel-heading">
+            <h3 id="indoor-title">Indoor</h3>
+            <p>7-Scenes · 12-Scenes</p>
+          </div>
+          <div class="gallery-image">
+            <img src="static/marepo_7scenes3.png" alt="Pose refinement from Marepo on 7-Scenes" loading="lazy">
+            <img src="static/marepo_7scenes.png" alt="Pose refinement from Marepo on 7-Scenes, second example" loading="lazy" hidden>
+            <img src="static/marepo_7scenes2.png" alt="Pose refinement from Marepo on 7-Scenes, third example" loading="lazy" hidden>
+            <img src="static/marepo_12scenes.png" alt="Pose refinement from Marepo on 12-Scenes" loading="lazy" hidden>
+            <img src="static/ACE_12scenes.png" alt="Pose refinement from ACE on 12-Scenes" loading="lazy" hidden>
+            <img src="static/ACE_12scenes2.png" alt="Pose refinement from ACE on 12-Scenes, second example" loading="lazy" hidden>
+          </div>
+          <div class="gallery-controls" hidden>
+            <button type="button" data-step="-1" aria-label="Previous indoor example">←</button>
+            <span class="gallery-count" aria-live="polite"></span>
+            <button type="button" data-step="1" aria-label="Next indoor example">→</button>
+          </div>
+        </article>
+
+        <article class="panel gallery" aria-labelledby="outdoor-title">
+          <div class="panel-heading">
+            <h3 id="outdoor-title">Outdoor</h3>
+            <p>Cambridge Landmarks</p>
+          </div>
+          <div class="gallery-image">
+            <img src="static/ACE_cambridge3.png" alt="Pose refinement from ACE on Cambridge Landmarks" loading="lazy">
+            <img src="static/ACE_cambridge2.png" alt="Pose refinement from ACE on Cambridge Landmarks, second example" loading="lazy" hidden>
+            <img src="static/ACE_cambridge.png" alt="Pose refinement from ACE on Cambridge Landmarks, third example" loading="lazy" hidden>
+            <img src="static/ACE_cambridge4.png" alt="Pose refinement from ACE on Cambridge Landmarks, fourth example" loading="lazy" hidden>
+            <img src="static/DFNet_Cambridge.png" alt="Pose refinement from DFNet on Cambridge Landmarks" loading="lazy" hidden>
+            <img src="static/DFNet_Cambridge2.png" alt="Pose refinement from DFNet on Cambridge Landmarks, second example" loading="lazy" hidden>
+            <img src="static/DFNet_Cambridge3.png" alt="Pose refinement from DFNet on Cambridge Landmarks, third example" loading="lazy" hidden>
+          </div>
+          <div class="gallery-controls" hidden>
+            <button type="button" data-step="-1" aria-label="Previous outdoor example">←</button>
+            <span class="gallery-count" aria-live="polite"></span>
+            <button type="button" data-step="1" aria-label="Next outdoor example">→</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="videos">
+        <h3>Video demonstrations</h3>
+        <div class="video-grid">
+          <figure class="panel video">
+            <video src="static/sup_video_new.mp4" poster="static/sup_video_new.jpg" controls playsinline preload="none" aria-label="Supplementary video"></video>
+            <figcaption>Supplementary video</figcaption>
+          </figure>
+          <figure class="panel video">
+            <video src="static/video_refine_cpr.mp4" poster="static/video_refine_cpr.jpg" controls playsinline preload="none" aria-label="GS-CPR refinement video"></video>
+            <figcaption>GS-CPR refinement</figcaption>
+          </figure>
+          <figure class="panel video">
+            <video src="static/video_refine_cpr_rel.mp4" poster="static/video_refine_cpr_rel.jpg" controls playsinline preload="none" aria-label="GS-CPR relative refinement video"></video>
+            <figcaption>GS-CPR relative refinement</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="citation" aria-labelledby="citation-title">
+      <p class="eyebrow">03 <span>Citation</span></p>
+      <h2 id="citation-title">Cite GS-CPR</h2>
+      <div class="citation">
+        <div class="citation-heading">
+          <h3>BibTeX</h3>
+          <button type="button" id="copy-bibtex" hidden>Copy BibTeX</button>
+        </div>
+        <pre tabindex="0"><code id="bibtex">@inproceedings{liu2025gscpr,
+  title     = {{GS}-{CPR}: Efficient Camera Pose Refinement via 3D Gaussian Splatting},
+  author    = {Changkun Liu and Shuai Chen and Yash Sanjay Bhalgat and Siyan Hu and Ming Cheng and Zirui Wang and Victor Adrian Prisacariu and Tristan Braud},
+  booktitle = {The Thirteenth International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=mP7uV59iJM}
+}</code></pre>
+        <p class="copy-status" id="copy-status" role="status"></p>
+      </div>
+    </section>
   </main>
-  
 
-  <br>
-
-<!-- Authors -->
-<div class="authors-list">
-    <div class="row">
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://lck666666.github.io/" target="_blank">Changkun Liu<sup>1</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://scholar.google.com/citations?user=c0xTh_YAAAAJ&hl=en" target="_blank">Shuai Chen<sup>2</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://scholar.google.com/citations?user=q0VSEHYAAAAJ&hl=en" target="_blank">Yash Bhalgat<sup>2</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://scholar.google.com/citations?user=S56rLU4AAAAJ&hl=en" target="_blank">Siyan Hu<sup>1</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://mingcheng991129.github.io/" target="_blank">Ming Cheng<sup>3</sup></a>
-        </p>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://scholar.google.com/citations?user=zCBKqa8AAAAJ&hl=en" target="_blank">Zirui Wang<sup>2</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="http://www.robots.ox.ac.uk/~victor/" target="_blank">Victor&nbsp;A.&nbsp;Prisacariu<sup>2</sup></a>
-        </p>
-      </div>
-      <div class="col">
-        <p class="name text-center">
-          <a href="https://braudt.people.ust.hk/" target="_blank">Tristan Braud<sup>1</sup></a>
-        </p>
-      </div>
-    </div>
-</div>
-    <br>
-    <div class="row">
-      <div class="col">
-        <p class="affiliation text-center">
-          <sup>1</sup>HKUST
-        </p>
-      </div>
-      <div class="col">
-        <p class="affiliation text-center">
-          <sup>2</sup>University of Oxford
-        </p>
-      </div>
-      <div class="col">
-        <p class="affiliation text-center">
-          <sup>3</sup>Dartmouth College
-        </p>
-      </div>
-    </div>
-  </div>
-  <br>  
-  
-  <div class="col text-center">
-    <a class="btn btn-outline-primary" href="https://openreview.net/forum?id=mP7uV59iJM" role="button">Paper</a>
-    <a class="btn btn-outline-primary" href="https://github.com/XRIM-Lab/GS-CPR" role="button">Code</a>
-    <a class="btn btn-outline-primary" href="https://youtu.be/9xhcpLLu7Kg" role="button">Video</a>
-  </div>
-  <br>
-
-  <br>
-  <div class="row">
-    <div class="col">
-      <hr class="hr"/>
-      <p style="color: red;">
-        Note: During the ICLR review process, we changed the name of our framework from GSLoc to 
-        <a href="https://openreview.net/forum?id=mP7uV59iJM" style="color: red; text-decoration: underline;">GS-CPR</a> 
-        in the camera-ready version according to the comments of reviewers.
-      </p>      
-      <br>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col">
-     
-      <img src="static/Method.jpg" alt="method" class="centered-media">
-      The overview of \( \text{GS-CPR} \). Our proposed method, \( \text{GS-CPR} \), is a test-time camera pose refinement framework. We assume availability of a pre-trained pose estimator and a 3DGS model of the scene. For a query image, we first obtain an initial estimated pose from the pose estimator. Our goal is to output a refined 6DoF camera pose. 
-      <br>
-      <br>
-      <h3>Abstract</h3>
-      <hr class="hr"/>
-      <p class="text-justify">
-        We leverage 3D Gaussian Splatting (3DGS) as a scene representation and propose a novel test-time camera pose refinement (CPR) framework, GS-CPR. This framework enhances the localization accuracy of state-of-the-art absolute pose regression and scene coordinate regression methods. The 3DGS model renders high-quality synthetic images and depth maps to facilitate the establishment of 2D-3D correspondences. GS-CPR obviates the need for training feature extractors or descriptors by operating directly on RGB images, utilizing the 3D foundation model, MASt3R, for precise 2D matching. To improve the robustness of our model in challenging outdoor environments, we incorporate an exposure-adaptive module within the 3DGS framework. Consequently, GS-CPR enables efficient one-shot pose refinement given a single RGB query and a coarse initial pose estimation. Our proposed approach surpasses leading NeRF-based optimization methods in both accuracy and runtime across indoor and outdoor visual localization benchmarks, achieving new state-of-the-art accuracy on two indoor datasets.
-      </p>
-      <br>
-    </div>
-  </div>
-
-  <h3>Pose Refinement</h3>
-  </br>
-  <p class="text-justify"></p>
-  Each subfigure is divided by a diagonal line, with the bottom left part rendered using the estimated pose and the top right part displaying the
-    ground truth (GT) image. Patches highlighting visual differences are emphasized with green insets for enhanced visibility.
-  </p>
-  <div class="image-button-container">
-    <!-- 左侧区域 -->
-    <div class="side" id="left">
-        <h4>Indoor</h4>
-        <div class="image-container">
-            <img id="leftImage1" src="static/marepo_7scenes3.png" style="display:block;">
-            <img id="leftImage2" src="static/marepo_7scenes.png" style="display:none;">
-            <img id="leftImage3" src="static/marepo_7scenes2.png" style="display:none;">
-            <img id="leftImage4" src="static/marepo_12scenes.png" style="display:none;">
-            <img id="leftImage7" src="static/ACE_12scenes.png" style="display:none;">
-            <img id="leftImage8" src="static/ACE_12scenes2.png" style="display:none;">
-        </div>
-        <div class="button-container">
-            <button onclick="prevImage('left')">Previous</button>
-            <button onclick="nextImage('left')">Next</button>
-        </div>
-    </div>
-    <!-- 右侧区域 -->
-    <div class="side" id="right">
-        <h4>Outdoor</h4>
-        <div class="image-container">
-            <img id="rightImage1" src="static/ACE_cambridge3.png" style="display:block;">
-            <img id="rightImage2" src="static/ACE_cambridge2.png" style="display:none;">
-            <img id="rightImage3" src="static/ACE_cambridge.png" style="display:none;">
-            <img id="rightImage4" src="static/ACE_cambridge4.png" style="display:none;">
-            <img id="rightImage5" src="static/DFNet_Cambridge.png" style="display:none;">
-            <img id="rightImage5" src="static/DFNet_Cambridge2.png" style="display:none;">
-            <img id="rightImage5" src="static/DFNet_Cambridge3.png" style="display:none;">
-        </div>
-        <div class="button-container">
-            <button onclick="prevImage('right')">Previous</button>
-            <button onclick="nextImage('right')">Next</button>
-        </div>
-    </div>
-</div>
-
-  <script>
-    function switchImage(images, currentIndex, nextIndex) {
-      images[currentIndex].style.display = 'none';
-      images[nextIndex].style.display = 'block';
-    }
-
-    function prevImage(side) {
-      const images = document.querySelectorAll(`#${side} .image-container img`);
-      const currentIndex = [...images].findIndex(img => img.style.display === 'block');
-      const nextIndex = (currentIndex - 1 + images.length) % images.length;
-      switchImage(images, currentIndex, nextIndex);
-    }
-
-    function nextImage(side) {
-      const images = document.querySelectorAll(`#${side} .image-container img`);
-      const currentIndex = [...images].findIndex(img => img.style.display === 'block');
-      const nextIndex = (currentIndex + 1) % images.length;
-      switchImage(images, currentIndex, nextIndex);
-    }
-  </script>
-
-  <div class="row">
-    <div class="col">
-    <hr class="hr"/>
-      <div class="embed-responsive embed-responsive-16by9">
-      <video id="video2" width="70%" autoplay loop muted playsinline>
-          <source src="static/sup_video_new.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-      </video>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col">
-    <hr class="hr"/>
-      <div class="embed-responsive embed-responsive-16by9">
-      <video id="video2" width="70%" autoplay loop muted playsinline>
-          <source src="static/video_refine_cpr.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-      </video>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col">
-    <hr class="hr"/>
-      <div class="embed-responsive embed-responsive-16by9">
-      <video id="video2" width="70%" autoplay loop muted playsinline>
-          <source src="static/video_refine_cpr_rel.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-      </video>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col">
-      <h4>BibTeX</h4>
-      <hr class="hr"/>
-      <pre><code class="codebox" id="bibtex">
-@inproceedings{
-  liu2025gscpr,
-  title={{GS}-{CPR}: Efficient Camera Pose Refinement via 3D Gaussian Splatting},
-  author={Changkun Liu and Shuai Chen and Yash Sanjay Bhalgat and Siyan HU and Ming Cheng and Zirui Wang and Victor Adrian Prisacariu and Tristan Braud},
-  booktitle={The Thirteenth International Conference on Learning Representations},
-  year={2025},
-  url={https://openreview.net/forum?id=mP7uV59iJM}
-}
-      </code></pre>
-      <button class="btn btn-outline-secondary" onclick="copyToClipboard()">Copy bibtex</button>
-    </div>
-  </div>
-
-<script>
-function copyToClipboard() {
-  // Get the text content from the code element
-  const bibtex = document.getElementById('bibtex').textContent;
-  
-  // Use modern Clipboard API
-  navigator.clipboard.writeText(bibtex.trim())
-    .then(() => alert('BibTeX copied to clipboard!'))
-    .catch(err => console.error('Failed to copy:', err));
-}
-</script>
-
-</main>
+  <footer class="shell footer">
+    <span>GS-CPR · ICLR 2025</span>
+    <a href="https://openreview.net/forum?id=mP7uV59iJM">OpenReview ↗</a>
+  </footer>
 </body>
 </html>
